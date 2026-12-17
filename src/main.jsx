@@ -10,6 +10,18 @@ const SERVICOS=[
 ['Dashboards administrativos','Painéis para acompanhar a operação.','Informação em um só lugar.'],
 ['Automações','Fluxos para tarefas repetitivas.','Menos trabalho manual.'],
 ['Integrações digitais','Conexão entre site, bot e outras ferramentas.','Dados sem retrabalho.']];
+const PROJETOS=[
+['VIBE TECH','Marca e produtos da própria empresa.',['Identidade visual','Site institucional','Site V2 com portfólio, serviços, orçamentos e painel admin','Bot Discord de atendimento, vendas e gestão de serviços']],
+['TDT | Tropa da Turquia','Ecossistema com site e bot integrados.',['Bot V1/V2 de gerenciamento','Bot V3 com cofre, vendas, repasses, aprovações e dashboard','Membros, cargos, liderança, tickets, registros e metas','Controle financeiro e contabilidade do cofre'],'/projetos/tdt'],
+['Tchê Bot | Fora do Script','Bot para comunidade de GTA RP.',['Tickets e atendimento','Cargos e membros','Ferramentas administrativas']],
+['Bot Vila Kennedy','Bot administrativo para organização de GTA RP.',['Recrutamento, suporte e denúncias','Hierarquia e liderança','Logs, eventos, metas e rankings','Dashboard web']],
+['Alparone Ticket Bot','Atendimento no Discord com estilo italiano.',['Sistema de tickets','Mensagens e identidade personalizadas']],
+['Mission Store','Loja virtual de streetwear cristão.',['Catálogo e categorias','Carrinho e pedidos','Checkout pelo WhatsApp','Banco de dados']],
+['VIBE Finance','Gestão financeira pessoal.',['Receitas, despesas e investimentos','Metas e limites por categoria','Gráficos, relatórios e planilhas']],
+['VIBE OS','Launcher central de projetos.',['Acesso à VIBE TECH, Mission Store e VIBE Finance','Menu de inicialização']],
+['Meu Painel Pessoal','Aplicação desktop com Electron, React e SQLite.',['Controle financeiro','Gráficos e indicadores','Informações pessoais']],
+['Entre Jeitos','Audiovisual educativo para crianças de 4 a 6 anos.',['Personagens de letras, animais e objetos','Animações 3D e vídeos musicais','Identidade visual e logotipo']],
+['Identidade de criador GTA RP','Visual urbano em vermelho, preto e branco.',['Identidade para Twitch e MTA RP','Avatar personalizado','Artes e efeitos visuais']]];
 const ETAPAS=['Entendimento da necessidade','Planejamento da solução','Desenvolvimento','Testes e validação','Entrega e suporte'];
 const TDT=['Site personalizado','Bot Discord integrado','Gerenciamento de membros e cargos','Sistemas de liderança','Tickets','Registros administrativos','Controle financeiro','Gerenciamento do cofre','Metas e acompanhamento de atividades'];
 
@@ -30,13 +42,13 @@ function App(){
   catch{setStatus('Não foi possível enviar. Escreva para vibe.suporte.tech@gmail.com.')}
  }
  return <>
- <header><L className="marca"><Logo/>VIBE TECH</L><nav><L id="sobre">Sobre</L><L id="servicos">Serviços</L><L p="/projetos/tdt">Portfólio</L><L id="orcamento" className="btn">Orçamento</L></nav></header>
+ <header><L className="marca"><Logo/>VIBE TECH</L><nav><L id="sobre">Sobre</L><L id="servicos">Serviços</L><L id="portfolio">Portfólio</L><L id="orcamento" className="btn">Orçamento</L></nav></header>
  {rota==='/projetos/tdt'?<main>
   <section className="hero"><h1>TDT | Tropa da Turquia</h1><p>Projeto concluído. Desenvolvimento web, bot Discord e integração: um ecossistema digital que reúne plataforma web e bot personalizado.</p></section>
   <section><h2>O que foi desenvolvido</h2><ul className="grade">{TDT.map(t=><li key={t}>{t}</li>)}</ul><L id="orcamento" className="btn">Pedir um projeto assim</L></section>
  </main>:<main>
-  <section className="hero"><Logo/><h1>Tecnologia que transforma ideias em soluções.</h1><p>Sites, bots, sistemas e automações sob medida para pessoas, comunidades e negócios.</p><L p="/projetos/tdt" className="btn">Ver projeto</L><L id="orcamento" className="btn vazio">Solicitar orçamento</L></section>
-  <section><h2>Projeto em destaque</h2><L p="/projetos/tdt" className="case"><h3>Tropa da Turquia</h3><p>Plataforma web e bot Discord integrados.</p></L></section>
+  <section className="hero"><Logo/><h1>Tecnologia que transforma ideias em soluções.</h1><p>Sites, bots, sistemas e automações sob medida para pessoas, comunidades e negócios.</p><L id="portfolio" className="btn">Ver projetos</L><L id="orcamento" className="btn vazio">Solicitar orçamento</L></section>
+  <section id="portfolio"><h2>Projetos</h2><div className="grade">{PROJETOS.map(([t,d,itens,link])=><article key={t}><h3>{t}</h3><p>{d}</p><ul>{itens.map(i=><li key={i}>{i}</li>)}</ul>{link&&<L p={link}>Ver o case completo</L>}</article>)}</div></section>
   <section id="sobre"><h2>Sobre</h2><div className="grade">
    <article><h3>Missão</h3><p>Criar soluções digitais que resolvem necessidades reais.</p></article>
    <article><h3>Visão</h3><p>Ser uma parceira de tecnologia em quem se confia.</p></article>
