@@ -25,12 +25,12 @@ export async function onRequest({ request, env, params }) {
     const url = new URL(request.url);
     const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit')) || 100));
     const { results } = await env.DB.prepare(`
-      SELECT CAST(id AS TEXT) AS id, criado_em AS created_at, nome AS name, contato AS email,
-             '' AS phone, empresa AS company, servico AS service, valor AS budget,
+      SELECT CAST(id AS TEXT) AS id, criado_em AS created_at, nome AS name, CASE WHEN contato LIKE '%@%' THEN contato ELSE '' END AS email,
+             CASE WHEN contato LIKE '%@%' THEN '' ELSE contato END AS phone, empresa AS company, servico AS service, valor AS budget,
              descricao AS message
       FROM orcamentos
       WHERE synced_at IS NULL
-      ORDER BY criado_em ASC
+      ORDER BY criado_em ASC, id ASC
       LIMIT ?
     `).bind(limit).all();
     return reply({ quotes: results });
@@ -39,12 +39,15 @@ export async function onRequest({ request, env, params }) {
   if (route === 'quotes/ack' && request.method === 'POST') {
     let body;
     try { body = await request.json(); } catch { return reply({ error: 'JSON inválido' }, 400); }
-    const ids = Array.isArray(body?.ids) ? body.ids.map(v => Number(v)).filter(Number.isInteger).slice(0, 200) : [];
+    const ids = Array.isArray(body?.ids) ? [...new Set(body.ids.map(Number).filter(Number.isInteger))].slice(0, 200) : [];
     if (!ids.length) return reply({ ok: true, updated: 0 });
-    const marks = ids.map(() => '?').join(',');
-    const result = await env.DB.prepare(`UPDATE orcamentos SET synced_at = ? WHERE synced_at IS NULL AND id IN (${marks})`)
-      .bind(new Date().toISOString(), ...ids).run();
-    return reply({ ok: true, updated: result.meta?.changes ?? 0 });
+    // D1 aceita no máximo 100 parâmetros por consulta: confirma em lotes de 50
+    const agora = new Date().toISOString();
+    const lotes = [];
+    for (let i = 0; i < ids.length; i += 50) lotes.push(ids.slice(i, i + 50));
+    const resultados = await env.DB.batch(lotes.map(l =>
+      env.DB.prepare(`UPDATE orcamentos SET synced_at = ? WHERE synced_at IS NULL AND id IN (${l.map(() => '?').join(',')})`).bind(agora, ...l)));
+    return reply({ ok: true, updated: resultados.reduce((t, r) => t + (r.meta?.changes ?? 0), 0) });
   }
 
   return reply({ error: 'Rota não encontrada' }, 404);

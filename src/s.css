@@ -15,3 +15,8 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1
 input,select,textarea{font:inherit;background:var(--g);color:var(--w);border:1px solid #333845;padding:11px;width:100%}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.dados{display:flex;gap:24px;flex-wrap:wrap;margin-top:20px}
+.wa{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:10;display:flex;gap:8px;align-items:center;background:#15803D;color:#fff;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+footer{padding-bottom:88px}
+@media(max-width:520px){.wa{padding:14px}.wa span{display:none}}

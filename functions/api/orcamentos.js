@@ -1,4 +1,11 @@
-const resposta = (status, erro) => Response.json(erro ? { erro } : { ok: true }, { status });
+const H = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+const resposta = (status, erro) => Response.json(erro ? { erro } : { ok: true }, { status, headers: H });
+const EXTENSOES = new Set(['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'txt', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx']);
+
+async function hashIp(ip) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vibetech:' + ip));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
 
 export async function onRequestPost({ request, env }) {
   if (request.headers.get('Origin') !== new URL(request.url).origin) return resposta(403, 'Origem não permitida');
@@ -7,21 +14,55 @@ export async function onRequestPost({ request, env }) {
   try { d = await request.formData(); } catch { return resposta(400, 'Envio inválido'); }
   if (d.get('site')) return resposta(200); // campo-isca para robôs
 
+  if (env.TURNSTILE_SECRET) { // verificação anti-robô (Cloudflare Turnstile)
+    const token = String(d.get('cf-turnstile-response') || '');
+    if (!token) return resposta(400, 'Confirme a verificação antes de enviar');
+    try {
+      const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+        method: 'POST',
+        body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: request.headers.get('CF-Connecting-IP') || '' })
+      });
+      if (!(await r.json()).success) return resposta(400, 'Verificação falhou. Recarregue a página e tente de novo');
+    } catch { return resposta(503, 'Não foi possível verificar agora. Tente em instantes'); }
+  }
+
   const texto = (campo, max) => String(d.get(campo) || '').trim().slice(0, max);
   const nome = texto('nome', 80), contato = texto('contato', 120), descricao = texto('descricao', 2000);
   if (!nome || !contato || !descricao) return resposta(400, 'Preencha nome, contato e descrição');
 
-  // Limite geral: até 5 pedidos por minuto
-  const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM orcamentos WHERE criado_em > datetime('now','-1 minute')").first();
-  if (n >= 5) return resposta(429, 'Muitos pedidos. Tente em instantes');
-
   const arq = d.get('arquivo');
   const temArquivo = arq && typeof arq !== 'string' && arq.size > 0;
-  if (temArquivo && arq.size > 1_000_000) return resposta(413, 'Arquivo acima de 1 MB');
+  if (temArquivo) {
+    if (arq.size > 1_000_000) return resposta(413, 'Arquivo acima de 1 MB');
+    if (!EXTENSOES.has(arq.name.split('.').pop().toLowerCase())) return resposta(400, 'Tipo de arquivo não aceito. Envie PDF, imagem ou documento');
+  }
 
-  await env.DB.prepare('INSERT INTO orcamentos (nome,contato,empresa,servico,descricao,valor,prazo,arquivo_nome,arquivo) VALUES (?,?,?,?,?,?,?,?,?)')
-    .bind(nome, contato, texto('empresa', 120), texto('servico', 80), descricao, texto('valor', 60), texto('prazo', 60),
-      temArquivo ? arq.name.slice(0, 120) : null, temArquivo ? await arq.arrayBuffer() : null)
-    .run();
-  return resposta(200);
+  try {
+    const conta = async (sql, ...v) => (await env.DB.prepare(sql).bind(...v).first()).n;
+    // Limites gerais: 5 pedidos por minuto e 60 por hora
+    if (await conta("SELECT COUNT(*) AS n FROM orcamentos WHERE criado_em > datetime('now','-1 minute')") >= 5 ||
+        await conta("SELECT COUNT(*) AS n FROM orcamentos WHERE criado_em > datetime('now','-1 hour')") >= 60)
+      return resposta(429, 'Muitos pedidos. Tente em instantes');
+
+    // Limite por visitante: 3 pedidos a cada 10 minutos (guarda só o hash do IP)
+    let ip = null;
+    const ipReal = request.headers.get('CF-Connecting-IP');
+    if (ipReal) {
+      try {
+        ip = await hashIp(ipReal);
+        if (await conta("SELECT COUNT(*) AS n FROM orcamentos WHERE ip_hash = ? AND criado_em > datetime('now','-10 minutes')", ip) >= 3)
+          return resposta(429, 'Você já enviou pedidos há pouco. Tente em alguns minutos');
+      } catch { ip = null; } // coluna ip_hash ainda não existe: rode a migração 0002
+    }
+
+    const v = [nome, contato, texto('empresa', 120), texto('servico', 80), descricao, texto('valor', 60), texto('prazo', 60),
+      temArquivo ? arq.name.slice(0, 120) : null, temArquivo ? await arq.arrayBuffer() : null];
+    const cols = 'nome,contato,empresa,servico,descricao,valor,prazo,arquivo_nome,arquivo';
+    if (ip) await env.DB.prepare(`INSERT INTO orcamentos (${cols},ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(...v, ip).run();
+    else await env.DB.prepare(`INSERT INTO orcamentos (${cols}) VALUES (?,?,?,?,?,?,?,?,?)`).bind(...v).run();
+    return resposta(200);
+  } catch (e) {
+    console.error('orcamentos:', e);
+    return resposta(500, 'Não foi possível salvar agora');
+  }
 }

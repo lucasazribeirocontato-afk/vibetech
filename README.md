@@ -63,3 +63,21 @@ FROM orcamentos ORDER BY id DESC;
 - Contatos: edite `CONTATOS` em `src/main.jsx`.
 - O endpoint exige token Bearer e não expõe orçamentos sem autenticação.
 - A tabela `orcamentos` mantém os arquivos enviados dentro do limite de 1 MB.
+
+## Atualização de segurança (migração 0002)
+
+Para ativar o limite de envios por visitante, execute uma vez:
+
+```bash
+npx wrangler d1 execute NOME_DO_BANCO --remote --file=migrations/0002_add_ip_hash.sql
+```
+
+Sem a migração o formulário continua funcionando, só com os limites gerais.
+O WhatsApp e o e-mail do site ficam em `CONTATOS` e `WA`, no topo de `src/main.jsx`.
+
+## Anti-robô (Cloudflare Turnstile)
+
+1. No painel da Cloudflare, abra Turnstile, crie um widget para `vibetech.pages.dev` e copie a chave do site e a chave secreta.
+2. Cole a chave do site em `SITEKEY`, no topo de `src/main.jsx`.
+3. Salve a chave secreta no projeto Pages: `npx wrangler pages secret put TURNSTILE_SECRET --project-name NOME_DO_PROJETO`.
+4. Publique de novo. Sem a chave secreta o servidor não exige a verificação.

@@ -1,8 +1,10 @@
-import React,{useState,useEffect} from 'react';
+import React,{useState,useEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import './s.css';
 
-const CONTATOS={'E-mail':'mailto:vibe.suporte.tech@gmail.com',WhatsApp:'',Discord:'',Instagram:''};
+const SITEKEY=''; // chave do site do Cloudflare Turnstile (pública)
+const WA='https://wa.me/5551989595687?text='+encodeURIComponent('Olá! Vim pelo site da VIBE TECH e quero conversar sobre um projeto.');
+const CONTATOS={'E-mail':'mailto:vibe.suporte.tech@gmail.com',WhatsApp:WA,Discord:'',Instagram:''};
 const SERVICOS=[
 ['Desenvolvimento web','Sites institucionais e comerciais.','Apresenta a marca e recebe contatos.'],
 ['Bots para Discord','Bots personalizados com tickets, cargos e registros.','Organiza a comunidade.'],
@@ -31,18 +33,28 @@ function App(){
  const [rota,setRota]=useState(location.pathname);
  const [servico,setServico]=useState(SERVICOS[0][0]);
  const [status,setStatus]=useState('');
+ const ts=useRef({id:null,token:''});
+ const nova=()=>{if(SITEKEY&&window.turnstile&&ts.current.id!=null){window.turnstile.reset(ts.current.id);ts.current.token=''}};
+ useEffect(()=>{
+  if(!SITEKEY||rota==='/projetos/tdt')return;
+  let on=true;
+  const montar=()=>{const el=document.getElementById('ts');if(!on||!el||!window.turnstile)return;ts.current.token='';ts.current.id=window.turnstile.render(el,{sitekey:SITEKEY,callback:t=>{ts.current.token=t},'expired-callback':()=>{ts.current.token=''}})};
+  if(window.turnstile)montar();else{let s=document.getElementById('tsjs');if(!s){s=document.createElement('script');s.id='tsjs';s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;document.head.appendChild(s)}s.addEventListener('load',montar)}
+  return()=>{on=false;if(ts.current.id!=null&&window.turnstile)window.turnstile.remove(ts.current.id);ts.current.id=null};
+ },[rota]);
  useEffect(()=>{const f=()=>setRota(location.pathname);addEventListener('popstate',f);return()=>removeEventListener('popstate',f)},[]);
  const ir=(p,id)=>e=>{e?.preventDefault();history.pushState({},'',p);setRota(p);setTimeout(()=>id?document.getElementById(id)?.scrollIntoView():scrollTo(0,0))};
  const L=({p='/',id,children,...r})=><a href={p+(id?'#'+id:'')} onClick={ir(p,id)} {...r}>{children}</a>;
  async function enviar(e){
   e.preventDefault();const f=e.currentTarget,d=new FormData(f);
   if(d.get('arquivo')?.size>1e6)return setStatus('O arquivo passa de 1 MB. Envie um menor.');
+  if(SITEKEY){if(!ts.current.token)return setStatus('Confirme a verificação antes de enviar.');d.set('cf-turnstile-response',ts.current.token)}
   setStatus('Enviando…');
-  try{const r=await fetch('/api/orcamentos',{method:'POST',body:d});if(!r.ok)throw 0;f.reset();setStatus('Pedido enviado.')}
-  catch{setStatus('Não foi possível enviar. Escreva para vibe.suporte.tech@gmail.com.')}
+  try{const r=await fetch('/api/orcamentos',{method:'POST',body:d});if(!r.ok){const j=await r.json().catch(()=>({}));nova();return setStatus(j.erro||'Não foi possível enviar. Tente de novo.')}f.reset();nova();setStatus('Pedido enviado.')}
+  catch{nova();setStatus('Não foi possível enviar. Escreva para vibe.suporte.tech@gmail.com.')}
  }
  return <>
- <header><L className="marca"><Logo/>VIBE TECH</L><nav><L id="sobre">Sobre</L><L id="servicos">Serviços</L><L id="portfolio">Portfólio</L><L id="orcamento" className="btn">Orçamento</L></nav></header>
+ <header><L className="marca"><Logo/>VIBE TECH</L><nav><L id="sobre">Sobre</L><L id="servicos">Serviços</L><L id="portfolio">Portfólio</L><L id="contato">Contato</L><L id="orcamento" className="btn">Orçamento</L></nav></header>
  {rota==='/projetos/tdt'?<main>
   <section className="hero"><h1>TDT | Tropa da Turquia</h1><p>Projeto concluído. Desenvolvimento web, bot Discord e integração: um ecossistema digital que reúne plataforma web e bot personalizado.</p></section>
   <section><h2>O que foi desenvolvido</h2><ul className="grade">{TDT.map(t=><li key={t}>{t}</li>)}</ul><L id="orcamento" className="btn">Pedir um projeto assim</L></section>
@@ -61,9 +73,11 @@ function App(){
    <label>Serviço<select name="servico" value={servico} onChange={e=>setServico(e.target.value)}>{SERVICOS.map(s=><option key={s[0]}>{s[0]}</option>)}</select></label>
    <label className="todo">Descrição do projeto<textarea name="descricao" rows="4" required/></label>
    <label>Orçamento estimado<input name="valor"/></label><label>Prazo desejado<input name="prazo"/></label>
-   <label className="todo">Arquivo (até 1 MB)<input type="file" name="arquivo"/></label>
-   <input name="site" hidden tabIndex="-1"/><button className="btn">Enviar pedido</button><p role="status">{status}</p></form></section>
+   <label className="todo">Arquivo (PDF, imagem ou documento, até 1 MB)<input type="file" name="arquivo" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx"/></label>
+   {SITEKEY&&<div id="ts" className="todo"/>}<input name="site" hidden tabIndex="-1"/><button className="btn">Enviar pedido</button><p role="status">{status}</p></form></section>
+  <section id="contato"><h2>Contato</h2><p>Prefere conversar antes de pedir o orçamento? Escreva pelo WhatsApp ou por e-mail.</p><a className="btn" href={WA} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a><a className="btn vazio" href={CONTATOS['E-mail']}>Enviar e-mail</a><p className="dados"><span>(51) 98959-5687</span><span>vibe.suporte.tech@gmail.com</span></p></section>
  </main>}
+ <a className="wa" href={WA} target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24" width="20" aria-hidden="true" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span>Falar no WhatsApp</span></a>
  <footer>{Object.entries(CONTATOS).filter(c=>c[1]).map(([n,u])=><a key={n} href={u}>{n}</a>)}<span>VIBE TECH</span></footer>
  </>;
 }
