@@ -2,7 +2,7 @@ import React,{useState,useEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import './s.css';
 
-const SITEKEY=''; // chave do site do Cloudflare Turnstile (pública)
+const SITEKEY='0x4AAAAAAG4KeWpBkcOax55a'; // chave do site do Cloudflare Turnstile (pública)
 const WA='https://wa.me/5551989595687?text='+encodeURIComponent('Olá! Vim pelo site da VIBE TECH e quero conversar sobre um projeto.');
 const CONTATOS={'E-mail':'mailto:vibe.suporte.tech@gmail.com',WhatsApp:WA,Discord:'',Instagram:''};
 const SERVICOS=[
