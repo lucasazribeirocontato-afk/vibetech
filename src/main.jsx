@@ -24,6 +24,7 @@ const PROJETOS=[
 ['Meu Painel Pessoal','Aplicação desktop com Electron, React e SQLite.',['Controle financeiro','Gráficos e indicadores','Informações pessoais']],
 ['Entre Jeitos','Audiovisual educativo para crianças de 4 a 6 anos.',['Personagens de letras, animais e objetos','Animações 3D e vídeos musicais','Identidade visual e logotipo']],
 ['Identidade de criador GTA RP','Visual urbano em vermelho, preto e branco.',['Identidade para Twitch e MTA RP','Avatar personalizado','Artes e efeitos visuais']]];
+const CAT={'VIBE TECH':'Empresa','TDT | Tropa da Turquia':'Site + Bot','Tchê Bot | Fora do Script':'Bot Discord','Bot Vila Kennedy':'Bot Discord','Alparone Ticket Bot':'Bot Discord','Mission Store':'E-commerce','VIBE Finance':'Sistema','VIBE OS':'Sistema','Meu Painel Pessoal':'Desktop','Entre Jeitos':'Audiovisual','Identidade de criador GTA RP':'Design'};
 const ETAPAS=['Entendimento da necessidade','Planejamento da solução','Desenvolvimento','Testes e validação','Entrega e suporte'];
 const TDT=['Site personalizado','Bot Discord integrado','Gerenciamento de membros e cargos','Sistemas de liderança','Tickets','Registros administrativos','Controle financeiro','Gerenciamento do cofre','Metas e acompanhamento de atividades'];
 
@@ -59,8 +60,11 @@ function App(){
   <section className="hero"><h1>TDT | Tropa da Turquia</h1><p>Projeto concluído. Desenvolvimento web, bot Discord e integração: um ecossistema digital que reúne plataforma web e bot personalizado.</p></section>
   <section><h2>O que foi desenvolvido</h2><ul className="grade">{TDT.map(t=><li key={t}>{t}</li>)}</ul><L id="orcamento" className="btn">Pedir um projeto assim</L></section>
  </main>:<main>
-  <section className="hero"><Logo/><h1>Tecnologia que transforma ideias em soluções.</h1><p>Sites, bots, sistemas e automações sob medida para pessoas, comunidades e negócios.</p><L id="portfolio" className="btn">Ver projetos</L><L id="orcamento" className="btn vazio">Solicitar orçamento</L></section>
-  <section id="portfolio"><h2>Projetos</h2><div className="grade">{PROJETOS.map(([t,d,itens,link])=><article key={t}><h3>{t}</h3><p>{d}</p><ul>{itens.map(i=><li key={i}>{i}</li>)}</ul>{link&&<L p={link}>Ver o case completo</L>}</article>)}</div></section>
+  <section className="hero"><div><h1>Tecnologia que transforma ideias em soluções.</h1><p>Sites, bots, sistemas e automações sob medida para pessoas, comunidades e negócios.</p><L id="portfolio" className="btn">Ver projetos</L><L id="orcamento" className="btn vazio">Solicitar orçamento</L></div>
+   <div className="mock" aria-hidden="true"><div className="mock-top"><i/><i/><i/><b>Painel VIBE</b></div>
+    {[['Tickets','Atendimento','ok','72%'],['Orçamentos','Novos pedidos','a','48%'],['Bot Discord','Online','ok','90%']].map(([t,d,c,w])=><div className="mock-row" key={t}><div><strong>{t}</strong><small>{d}</small></div><span className={'chip '+c}>{c==='ok'?'Ativo':'Novo'}</span><em style={{width:w}}/></div>)}</div></section>
+  <section id="portfolio"><h2>Projetos</h2><div className="grade">{PROJETOS.slice(0,6).map(([t,d,itens,link])=><article key={t}><span className="tag">{CAT[t]}</span><h3>{t}</h3><p>{d}</p><ul>{itens.slice(0,3).map(i=><li key={i}>{i}</li>)}</ul>{link&&<L p={link}>Ver o case completo</L>}</article>)}</div>
+   <h3 className="sub">Outros projetos</h3><div className="grade peq">{PROJETOS.slice(6).map(([t,d])=><article key={t}><span className="tag">{CAT[t]}</span><h3>{t}</h3><p>{d}</p></article>)}</div></section>
   <section id="sobre"><h2>Sobre</h2><div className="grade">
    <article><h3>Missão</h3><p>Criar soluções digitais que resolvem necessidades reais.</p></article>
    <article><h3>Visão</h3><p>Ser uma parceira de tecnologia em quem se confia.</p></article>
