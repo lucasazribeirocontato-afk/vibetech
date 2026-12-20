@@ -7,7 +7,27 @@ async function hashIp(ip) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
-export async function onRequestPost({ request, env }) {
+// Aviso no celular via ntfy (https://ntfy.sh). Só envia se NTFY_TOPIC estiver configurado.
+// Vai só nome e serviço; o telefone e a descrição ficam no painel/Nexora.
+async function avisarCelular(env, siteUrl, nome, servico) {
+  if (!env.NTFY_TOPIC) return;
+  try {
+    await fetch(env.NTFY_SERVER || 'https://ntfy.sh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topic: env.NTFY_TOPIC,
+        title: 'Novo orçamento no site',
+        message: [nome, servico].filter(Boolean).join(' — '),
+        priority: 4,
+        tags: ['moneybag'],
+        click: siteUrl
+      })
+    });
+  } catch (e) { console.error('ntfy:', e); }
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
   if (request.headers.get('Origin') !== new URL(request.url).origin) return resposta(403, 'Origem não permitida');
   if (Number(request.headers.get('Content-Length')) > 1_200_000) return resposta(413, 'Envio grande demais');
   let d;
@@ -60,6 +80,7 @@ export async function onRequestPost({ request, env }) {
     const cols = 'nome,contato,empresa,servico,descricao,valor,prazo,arquivo_nome,arquivo';
     if (ip) await env.DB.prepare(`INSERT INTO orcamentos (${cols},ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(...v, ip).run();
     else await env.DB.prepare(`INSERT INTO orcamentos (${cols}) VALUES (?,?,?,?,?,?,?,?,?)`).bind(...v).run();
+    waitUntil(avisarCelular(env, new URL(request.url).origin, nome, texto('servico', 80)));
     return resposta(200);
   } catch (e) {
     console.error('orcamentos:', e);
