@@ -1,0 +1,13 @@
+name = "vibetech-senhas"
+main = "index.js"
+compatibility_date = "2026-04-01"
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "SENHAS"
+class_name = "Senhas"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Senhas"]

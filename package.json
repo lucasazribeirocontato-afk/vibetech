@@ -1,1 +1,1 @@
-{"name":"vibetech-v3","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"react":"^18.3.1","react-dom":"^18.3.1"},"devDependencies":{"vite":"^6.4.1"}}
+{"name":"vibetech-v3","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node --test tests/*.test.js"},"dependencies":{"react":"^18.3.1","react-dom":"^18.3.1"},"devDependencies":{"vite":"^6.4.1"}}

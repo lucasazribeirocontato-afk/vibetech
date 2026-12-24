@@ -34,7 +34,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   try { d = await request.formData(); } catch { return resposta(400, 'Envio inválido'); }
   if (d.get('site')) return resposta(200); // campo-isca para robôs
 
-  if (env.TURNSTILE_SECRET) { // verificação anti-robô (Cloudflare Turnstile)
+  // Verificação anti-robô obrigatória: sem a chave, o envio é bloqueado (nunca ignorado)
+  if (!env.TURNSTILE_SECRET) {
+    console.error('orcamentos: TURNSTILE_SECRET não configurado');
+    return resposta(503, 'Formulário indisponível no momento. Fale conosco pelo WhatsApp');
+  }
+  {
     const token = String(d.get('cf-turnstile-response') || '');
     if (!token) return resposta(400, 'Confirme a verificação antes de enviar');
     try {

@@ -80,4 +80,4 @@ O WhatsApp e o e-mail do site ficam em `CONTATOS` e `WA`, no topo de `src/main.j
 1. No painel da Cloudflare, abra Turnstile, crie um widget para `vibetech.pages.dev` e copie a chave do site e a chave secreta.
 2. Cole a chave do site em `SITEKEY`, no topo de `src/main.jsx`.
 3. Salve a chave secreta no projeto Pages: `npx wrangler pages secret put TURNSTILE_SECRET --project-name NOME_DO_PROJETO`.
-4. Publique de novo. Sem a chave secreta o servidor não exige a verificação.
+4. Publique de novo. Sem a chave secreta o formulário **recusa os envios** (erro 503).
