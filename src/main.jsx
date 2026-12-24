@@ -1,6 +1,7 @@
 import React,{useState,useEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import './s.css';
+import Admin from './Admin.jsx';
 
 const SITEKEY='0x4AAAAAAG4KeWpBkcOax55a'; // chave do site do Cloudflare Turnstile (pública)
 const WA='https://wa.me/5551989595687?text='+encodeURIComponent('Olá! Vim pelo site da VIBE TECH e quero conversar sobre um projeto.');
@@ -85,4 +86,4 @@ function App(){
  <footer>{Object.entries(CONTATOS).filter(c=>c[1]).map(([n,u])=><a key={n} href={u}>{n}</a>)}<span>VIBE TECH</span></footer>
  </>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById('root')).render(location.pathname==='/admin'?<Admin/>:<App/>);

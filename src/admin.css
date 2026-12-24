@@ -1,0 +1,10 @@
+.adm{max-width:860px;margin:0 auto;padding:24px 16px;color:#F5F5F5}
+.adm.login{max-width:360px;padding-top:12vh}
+.adm form,.adm label{display:flex;flex-direction:column;gap:8px}
+.adm input,.adm select,.adm button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #2e3a6e;background:#080D2B;color:#F5F5F5;min-width:0}
+.adm button{background:#386BFF;border:0;cursor:pointer}
+.adm article{background:#151B38;border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}
+.adm article h2{font-size:1.1rem;margin:0}
+.adm .texto{white-space:pre-wrap}
+.adm .topo,.adm .filtros,.adm .filtros form{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center}
+.adm .topo h1{margin-right:auto}
