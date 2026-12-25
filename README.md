@@ -1,13 +1,60 @@
-# VIBE TECH V3 (Cloudflare Pages + D1)
+# VIBE TECH (Cloudflare Pages + D1)
 
-## Publicação do site
+Site institucional, formulário de orçamento e painel administrativo.
 
-1. Envie esta pasta para um repositório no GitHub; arrastar arquivos no painel não publica as Pages Functions.
-2. No Cloudflare, crie um projeto Pages conectado ao repositório.
-3. Use `npm run build` como comando de build e `dist` como diretório de saída.
-4. Crie um banco D1 e execute o conteúdo de `schema.sql`.
-5. Em Settings > Bindings, adicione o banco D1 com o nome da variável `DB`.
-6. Publique novamente o projeto.
+## O que existe hoje
+
+- Site e formulário de orçamento (CPF/CNPJ e endereço opcionais), com Turnstile.
+- Painel com login: orçamentos (busca, filtro e status), clientes (manual ou a partir de um pedido), contrato e troca de senha.
+- Contrato gerado no navegador e salvo em PDF. **Não fica armazenado no sistema.**
+- Integração com o Nexora Desktop.
+
+**Ainda não existe:** propostas salvas, portal do cliente, financeiro, envio do PDF assinado, download de anexos, recuperação de senha, segundo fator e política de privacidade.
+
+## Estrutura
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/` | site e painel (React) |
+| `functions/api/` | API (Pages Functions) |
+| `auth-worker/` | Worker de senhas (bcrypt em Durable Object) |
+| `lib/` | sessão e permissões |
+| `migrations/` | alterações do banco |
+| `tests/` | testes (`npm test`) |
+
+## Instalação nova
+
+1. Envie o projeto a um repositório no GitHub e crie um projeto Pages conectado a ele (build `npm run build`, saída `dist`).
+2. Crie um banco D1 e rode, nesta ordem, com `npx wrangler d1 execute NOME_DO_BANCO --remote --file=ARQUIVO`: `schema.sql`, `migrations/0003_fundacao_acesso.sql`, `migrations/0004_login_attempts.sql` e `migrations/0005_dados_contrato.sql`.
+3. Ligue o banco ao Pages com o binding `DB`.
+4. Instale o login seguindo `docs/LOGIN.md`.
+5. Configure o Turnstile (abaixo) e publique.
+
+As migrações 0001 e 0002 são só para bancos antigos, pois o `schema.sql` atual já inclui essas colunas.
+
+## Atualização de um banco existente
+
+Faça backup antes, **fora da pasta do repositório**:
+
+```powershell
+npx wrangler d1 export NOME_DO_BANCO --remote --output="$HOME\Downloads\backup.sql"
+```
+
+Rode apenas as migrações que ainda faltam. A 0005 só pode ser executada uma vez, **antes** de publicar o código que a usa. Não use `d1 migrations apply`.
+
+## Painel
+
+O endereço não é escrito no repositório: `src/main.jsx` guarda só o hash SHA-256 do caminho. Anote o seu em local seguro. Para trocar, escolha um caminho longo, calcule o hash e substitua o valor em `src/main.jsx`:
+
+```powershell
+node -e "console.log(require('crypto').createHash('sha256').update('/meu-caminho-novo').digest('hex'))"
+```
+
+Esconder o endereço não substitui o login.
+
+## Segurança
+
+Senhas com bcrypt, sessão de 8h em cookie HttpOnly/Secure/SameSite, permissões conferidas no servidor, limite de tentativas e auditoria. Nunca envie ao Git `.env`, `.dev.vars` ou backups do banco.
 
 ## Integração com o Nexora Desktop
 
