@@ -9,3 +9,8 @@
 .adm .topo,.adm .filtros,.adm .filtros form{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center}
 .adm .topo h1{margin-right:auto}
 .adm nav button[aria-current]{outline:2px solid #F5F5F5}
+.adm .contrato{background:#fff;color:#111;padding:24px;border-radius:8px;margin-top:12px;line-height:1.5;overflow-x:auto}
+.adm .contrato *{color:#111}
+.adm .contrato table{width:100%;border-collapse:collapse}
+.adm .contrato td,.adm .contrato th{border:1px solid #999;padding:6px;text-align:left}
+@media print{body{background:#fff!important}.adm>:not(.contrato),.nao-imprime{display:none!important}.adm,.adm .contrato{margin:0;padding:0;max-width:none}}

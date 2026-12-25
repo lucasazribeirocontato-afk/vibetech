@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import './admin.css';
 import { Clientes, Senha } from './Extras.jsx';
+import Contrato from './Contrato.jsx';
 
 const STATUS = { novo:'Novo', em_analise:'Em análise', aguardando_info:'Aguardando informações', proposta_enviada:'Proposta enviada', aprovado:'Aprovado', recusado:'Recusado', cancelado:'Cancelado' };
 
@@ -53,10 +54,11 @@ export default function Admin() {
 
   return <div className="adm">
     <div className="topo"><h1>VIBE TECH</h1><span>{user.nome}</span><button onClick={sair}>Sair</button></div>
-    <nav className="topo">{[['orcamentos','Orçamentos'],['clientes','Clientes'],['senha','Trocar senha']].map(([v, n]) =>
+    <nav className="topo">{[['orcamentos','Orçamentos'],['clientes','Clientes'],['contrato','Contrato'],['senha','Trocar senha']].map(([v, n]) =>
       <button key={v} aria-current={aba === v ? 'page' : undefined} onClick={() => { setAba(v); setMsg(''); }}>{n}</button>)}</nav>
     <p role="status">{msg}</p>
     {aba === 'clientes' && <Clientes api={api} falha={falha}/>}
+    {aba === 'contrato' && <Contrato api={api} falha={falha}/>}
     {aba === 'senha' && <Senha api={api} falha={falha} avisar={setMsg}/>}
     {aba === 'orcamentos' && <>
     <div className="filtros">
