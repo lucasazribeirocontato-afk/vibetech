@@ -1,3 +1,4 @@
+import { criarD1 } from './d1.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,9 +8,7 @@ import { sha256 } from '../lib/auth.js';
 
 const db = new DatabaseSync(':memory:');
 for (const f of ['schema.sql', 'migrations/0003_fundacao_acesso.sql', 'migrations/0005_dados_contrato.sql']) db.exec(readFileSync(f, 'utf8'));
-const DB = { prepare(sql) { const s = db.prepare(sql); const make = v => ({
-  bind: (...a) => make(a), first: async () => s.get(...v), all: async () => ({ results: s.all(...v) }),
-  run: async () => ({ meta: s.run(...v) }) }); return make([]); } };
+const DB = criarD1(db);
 const token = { OWNER: 'a'.repeat(64), SUPORTE: 'b'.repeat(64) };
 for (const [papel, t] of Object.entries(token)) {
   const id = db.prepare('INSERT INTO users (email,nome,senha_hash,papel) VALUES (?,?,?,?)').run(papel + '@x', papel, 'h', papel).lastInsertRowid;

@@ -2,6 +2,7 @@ import React,{useState,useEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import './s.css';
 import Admin from './Admin.jsx';
+import Privacidade from './Privacidade.jsx';
 
 const SITEKEY='0x4AAAAAAG4KeWpBkcOax55a'; // chave do site do Cloudflare Turnstile (pública)
 const WA='https://wa.me/5551989595687?text='+encodeURIComponent('Olá! Vim pelo site da VIBE TECH e quero conversar sobre um projeto.');
@@ -74,7 +75,7 @@ function App(){
   <section><h2>Como trabalhamos</h2><ol>{ETAPAS.map(t=><li key={t}>{t}</li>)}</ol></section>
   <section id="orcamento"><h2>Solicite um orçamento</h2><form name="orcamento" onSubmit={enviar}>
    <label>Nome<input name="nome" required/></label><label>Contato<input name="contato" required/></label>
-   <label>Empresa ou organização<input name="empresa"/></label><label>CPF ou CNPJ (opcional, usado só no contrato)<input name="documento" maxLength="18" autoComplete="off"/></label><label>Endereço (opcional, usado só no contrato)<input name="endereco" maxLength="200" autoComplete="street-address"/></label>
+   <label>Empresa ou organização<input name="empresa"/></label><label>CPF ou CNPJ (opcional, usado só no contrato)<input name="documento" maxLength="18" autoComplete="off"/></label><label>Endereço (opcional, usado só no contrato)<input name="endereco" maxLength="200" autoComplete="street-address"/></label><p><a href="/privacidade" target="_blank" rel="noreferrer">Como tratamos os seus dados</a></p>
    <label>Serviço<select name="servico" value={servico} onChange={e=>setServico(e.target.value)}>{SERVICOS.map(s=><option key={s[0]}>{s[0]}</option>)}</select></label>
    <label className="todo">Descrição do projeto<textarea name="descricao" rows="4" required/></label>
    <label>Orçamento estimado<input name="valor"/></label><label>Prazo desejado<input name="prazo"/></label>
@@ -93,4 +94,4 @@ async function iniciar(){
   return h==='0933dd205eb0190686188c3775a6470474ff34140e19f62ce2b74e5752893a27';
 }
 const raiz=createRoot(document.getElementById('root'));
-iniciar().catch(()=>false).then(painel=>raiz.render(painel?<Admin/>:<App/>));
+iniciar().catch(()=>false).then(painel=>raiz.render(painel?<Admin/>:location.pathname.replace(/\/+$/,'')==='/privacidade'?<Privacidade/>:<App/>));

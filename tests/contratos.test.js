@@ -1,3 +1,4 @@
+import { criarD1 } from './d1.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,8 +9,7 @@ import { sha256 } from '../lib/auth.js';
 test('salva, não repete número, muda status e exige login', async () => {
   const db = new DatabaseSync(':memory:');
   for (const f of ['schema.sql', 'migrations/0003_fundacao_acesso.sql', 'migrations/0006_contratos.sql']) db.exec(readFileSync(f, 'utf8'));
-  const DB = { prepare(sql) { const s = db.prepare(sql); const make = v => ({ bind: (...a) => make(a), first: async () => s.get(...v),
-    all: async () => ({ results: s.all(...v) }), run: async () => ({ meta: s.run(...v) }) }); return make([]); } };
+  const DB = criarD1(db);
   const t = 'a'.repeat(64);
   db.exec("INSERT INTO users (email,nome,senha_hash,papel) VALUES ('a@x','a','h','OWNER')");
   db.prepare("INSERT INTO sessions (token_hash,user_id,expira_em) VALUES (?,1,datetime('now','+1 hour'))").run(await sha256(t));

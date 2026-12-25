@@ -1,4 +1,6 @@
 const H = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+import { conteudoConfere } from '../../lib/arquivo.js';
+
 const resposta = (status, erro) => Response.json(erro ? { erro } : { ok: true }, { status, headers: H });
 const EXTENSOES = new Set(['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'txt', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx']);
 
@@ -60,13 +62,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (temArquivo) {
     if (arq.size > 1_000_000) return resposta(413, 'Arquivo acima de 1 MB');
     if (!EXTENSOES.has(arq.name.split('.').pop().toLowerCase())) return resposta(400, 'Tipo de arquivo não aceito. Envie PDF, imagem ou documento');
+    if (!conteudoConfere(arq.name.split('.').pop().toLowerCase(), await arq.arrayBuffer())) return resposta(400, 'O conteúdo do arquivo não corresponde à extensão');
   }
 
   try {
     const conta = async (sql, ...v) => (await env.DB.prepare(sql).bind(...v).first()).n;
-    // Limites gerais: 5 pedidos por minuto e 60 por hora
-    if (await conta("SELECT COUNT(*) AS n FROM orcamentos WHERE criado_em > datetime('now','-1 minute')") >= 5 ||
-        await conta("SELECT COUNT(*) AS n FROM orcamentos WHERE criado_em > datetime('now','-1 hour')") >= 60)
+    // Teto geral contra abuso: 30 por minuto e 200 por hora (o limite justo é o por visitante, abaixo)
+    if (await conta("SELECT COUNT(*) AS n FROM orcamentos WHERE criado_em > datetime('now','-1 minute')") >= 30 ||
+        await conta("SELECT COUNT(*) AS n FROM orcamentos WHERE criado_em > datetime('now','-1 hour')") >= 200)
       return resposta(429, 'Muitos pedidos. Tente em instantes');
 
     // Limite por visitante: 3 pedidos a cada 10 minutos (guarda só o hash do IP)
