@@ -10,6 +10,13 @@ const CAMPOS = [['numero','Nº da proposta'],['data','Data da proposta'],['c_nom
 ['garantia','Garantia (dias)','30'],['horario','Horário de suporte'],['canal','Canal de suporte'],['resposta','Prazo de 1ª resposta'],['manutencao','Manutenção mensal','não contratada'],['custos','Custos externos'],['foro','Foro (cidade/UF)']];
 const brl = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 
+export function montar(d) {
+  const horas = Number(String(d.horas).replace(',', '.')), vh = Number(String(d.vh).replace(',', '.'));
+  return preencher(modelo, { ...d, vh: brl(vh), pf: brl(PF), preco: brl(preco(horas, vh)),
+    data: d.data.split('-').reverse().join('/'), autorizo: d.portfolio ? 'X' : ' ', nao_autorizo: d.portfolio ? ' ' : 'X',
+    pagamento: `${d.entrada}% no início e ${d.saldo}% na entrega, por ${d.forma}` });
+}
+
 export default function Contrato({ api, falha }) {
   const [clientes, setClientes] = useState([]);
   const [d, setD] = useState(() => Object.fromEntries(CAMPOS.map(([k, , v]) => [k, v || ''])));
@@ -23,10 +30,11 @@ export default function Contrato({ api, falha }) {
     const horas = Number(d.horas.replace(',', '.')), vh = Number(d.vh.replace(',', '.'));
     if (!(horas > 0 && vh > 0)) return alert('Informe horas e valor por hora maiores que zero.');
     if (Number(d.entrada) + Number(d.saldo) !== 100) return alert('Entrada e entrega precisam somar 100%.');
-    const total = brl(preco(horas, vh));
-    setHtml(preencher(modelo, { ...d, vh: brl(vh), pf: brl(PF), preco: total,
-      data: d.data.split('-').reverse().join('/'), autorizo: portfolio ? 'X' : ' ', nao_autorizo: portfolio ? ' ' : 'X',
-      pagamento: `${d.entrada}% no início e ${d.saldo}% na entrega, por ${d.forma}` }));
+    setHtml(montar({ ...d, portfolio }));
+  }
+  async function salvar() {
+    try { await api('/api/admin/contratos', 'POST', { dados: { ...d, portfolio } }); alert('Contrato salvo.'); }
+    catch (x) { alert(x.message); falha(x); }
   }
 
   return <>
@@ -40,7 +48,7 @@ export default function Contrato({ api, falha }) {
     </form>
     {html && <>
       <div className="nao-imprime"><p>1. Revise. 2. Salve em PDF. 3. Assine em <a href="https://assinador.iti.br" target="_blank" rel="noreferrer">assinador.iti.br</a> e envie ao cliente. 4. Confira o arquivo devolvido em <a href="https://validar.iti.gov.br" target="_blank" rel="noreferrer">validar.iti.gov.br</a>.</p>
-        <button onClick={() => window.print()}>Imprimir / Salvar PDF</button></div>
+        <button onClick={salvar}>Salvar contrato</button> <button onClick={() => window.print()}>Imprimir / Salvar PDF</button></div>
       <div className="contrato" dangerouslySetInnerHTML={{ __html: html }}/></>}
   </>;
 }

@@ -5,8 +5,8 @@ Site institucional, formulário de orçamento e painel administrativo.
 ## O que existe hoje
 
 - Site e formulário de orçamento (CPF/CNPJ e endereço opcionais), com Turnstile.
-- Painel com login: orçamentos (busca, filtro e status), clientes (manual ou a partir de um pedido), contrato e troca de senha.
-- Contrato gerado no navegador e salvo em PDF. **Não fica armazenado no sistema.**
+- Painel com login: orçamentos (busca, filtro e status), clientes (manual ou a partir de um pedido), contratos (criar, salvar, listar e status), calculadora, manual e troca de senha.
+- Os dados dos contratos ficam no banco. **O PDF assinado não fica no sistema.**
 - Integração com o Nexora Desktop.
 
 **Ainda não existe:** propostas salvas, portal do cliente, financeiro, envio do PDF assinado, download de anexos, recuperação de senha, segundo fator e política de privacidade.
@@ -25,7 +25,7 @@ Site institucional, formulário de orçamento e painel administrativo.
 ## Instalação nova
 
 1. Envie o projeto a um repositório no GitHub e crie um projeto Pages conectado a ele (build `npm run build`, saída `dist`).
-2. Crie um banco D1 e rode, nesta ordem, com `npx wrangler d1 execute NOME_DO_BANCO --remote --file=ARQUIVO`: `schema.sql`, `migrations/0003_fundacao_acesso.sql`, `migrations/0004_login_attempts.sql` e `migrations/0005_dados_contrato.sql`.
+2. Crie um banco D1 e rode, nesta ordem, com `npx wrangler d1 execute NOME_DO_BANCO --remote --file=ARQUIVO`: `schema.sql`, `migrations/0003_fundacao_acesso.sql`, `migrations/0004_login_attempts.sql` , `migrations/0005_dados_contrato.sql` e `migrations/0006_contratos.sql`.
 3. Ligue o banco ao Pages com o binding `DB`.
 4. Instale o login seguindo `docs/LOGIN.md`.
 5. Configure o Turnstile (abaixo) e publique.
