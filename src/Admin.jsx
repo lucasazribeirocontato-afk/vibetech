@@ -70,7 +70,7 @@ export default function Admin() {
     {!itens ? <p>Carregando…</p> : !itens.length ? <p>Nenhum pedido encontrado.</p> : itens.map(o => <article key={o.id}>
       <h2>{o.nome}{o.empresa && ` · ${o.empresa}`}</h2>
       <small>#{o.id} · {new Date(o.criado_em.replace(' ', 'T') + 'Z').toLocaleString('pt-BR')} · {o.servico}</small>
-      <p><b>Contato:</b> {o.contato}</p><p className="texto">{o.descricao}</p>
+      <p><b>Contato:</b> {o.contato}</p>{o.documento && <p><b>CPF/CNPJ:</b> {o.documento}</p>}{o.endereco && <p><b>Endereço:</b> {o.endereco}</p>}<p className="texto">{o.descricao}</p>
       {(o.valor || o.prazo) && <p><b>Estimativa:</b> {o.valor || '—'} · <b>Prazo:</b> {o.prazo || '—'}</p>}
       {o.arquivo_nome && <p><b>Anexo:</b> {o.arquivo_nome} (download ainda não disponível)</p>}
       <label>Status<select value={o.status} onChange={e => mudar(o, e.target.value)}>

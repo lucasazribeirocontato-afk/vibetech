@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   const busca = (q.get('busca') || '').trim().slice(0, 40);
   const pagina = Math.max(1, parseInt(q.get('pagina'), 10) || 1);
   // instr evita que % e _ digitados virem curingas
-  const { results } = await env.DB.prepare(`SELECT id, nome, contato, empresa, servico, descricao, valor, prazo, arquivo_nome, status, criado_em
+  const { results } = await env.DB.prepare(`SELECT id, nome, contato, empresa, servico, descricao, valor, prazo, arquivo_nome, documento, endereco, status, criado_em
     FROM orcamentos WHERE (?1 = '' OR status = ?1)
     AND (?2 = '' OR instr(lower(nome || ' ' || contato || ' ' || coalesce(empresa,'')), lower(?2)) > 0)
     ORDER BY id DESC LIMIT 21 OFFSET ?3`).bind(status, busca, (pagina - 1) * 20).all();

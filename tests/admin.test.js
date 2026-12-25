@@ -6,7 +6,7 @@ import { onRequestGet, onRequestPatch } from '../functions/api/admin/orcamentos.
 import { sha256 } from '../lib/auth.js';
 
 const db = new DatabaseSync(':memory:');
-for (const f of ['schema.sql', 'migrations/0003_fundacao_acesso.sql']) db.exec(readFileSync(f, 'utf8'));
+for (const f of ['schema.sql', 'migrations/0003_fundacao_acesso.sql', 'migrations/0005_dados_contrato.sql']) db.exec(readFileSync(f, 'utf8'));
 const DB = { prepare(sql) { const s = db.prepare(sql); const make = v => ({
   bind: (...a) => make(a), first: async () => s.get(...v), all: async () => ({ results: s.all(...v) }),
   run: async () => ({ meta: s.run(...v) }) }); return make([]); } };
@@ -55,4 +55,12 @@ test('troca de senha exige a atual e derruba outras sessões', async () => {
   assert.equal((await post('errada')).status, 400);
   assert.equal((await post('certa')).status, 200);
   assert.equal(db.prepare("SELECT count(*) n FROM sessions WHERE token_hash='outra'").get().n, 0);
+});
+test('cadastra cliente manual', async () => {
+  const { onRequestPost } = await import('../functions/api/admin/clientes.js');
+  const post = body => onRequestPost({ env: { DB }, request: new Request('https://x.dev/api/admin/clientes', { method: 'POST',
+    body: JSON.stringify(body), headers: { Origin: 'https://x.dev', Cookie: '__Host-sessao=' + token.OWNER } }) });
+  assert.equal((await post({ nome: 'Bia' })).status, 400);
+  assert.equal((await post({ nome: 'Bia', contato: 'b@x.com', documento: '123' })).status, 201);
+  assert.equal((await post({ nome: 'Bia', contato: 'B@x.com' })).status, 409);
 });

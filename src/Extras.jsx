@@ -2,10 +2,26 @@ import React, { useState, useEffect } from 'react';
 
 export function Clientes({ api, falha }) {
   const [itens, setItens] = useState(null);
-  useEffect(() => { api('/api/admin/clientes').then(d => setItens(d.itens)).catch(e => { setItens([]); falha(e); }); }, []);
+  const [aviso, setAviso] = useState('');
+  const carregar = () => api('/api/admin/clientes').then(d => setItens(d.itens)).catch(e => { setItens([]); falha(e); });
+  useEffect(() => { carregar(); }, []);
+  async function adicionar(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    try { await api('/api/admin/clientes', 'POST', Object.fromEntries(new FormData(form))); form.reset(); setAviso('Cliente cadastrado.'); carregar(); }
+    catch (x) { setAviso(x.message); falha(x); }
+  }
   if (!itens) return <p>Carregando…</p>;
-  if (!itens.length) return <p>Nenhum cliente ainda. Use “Cadastrar como cliente” em um pedido.</p>;
-  return itens.map(c => <article key={c.id}><h2>{c.nome}{c.empresa && ` · ${c.empresa}`}</h2><p>{c.contato}</p></article>);
+  return <>
+    <details><summary>Adicionar cliente</summary><form onSubmit={adicionar}>
+      {[['nome','Nome ou razão social',80,true],['contato','WhatsApp ou e-mail',120,true],['empresa','Nome fantasia',120],['documento','CPF ou CNPJ',18],['endereco','Endereço',200]]
+        .map(([k, n, max, req]) => <label key={k}>{n}<input name={k} maxLength={max} required={req}/></label>)}
+      <button>Salvar cliente</button></form></details>
+    <p role="status">{aviso}</p>
+    {!itens.length && <p>Nenhum cliente ainda.</p>}
+    {itens.map(c => <article key={c.id}><h2>{c.nome}{c.empresa && ` · ${c.empresa}`}</h2><p>{c.contato}</p>
+      {c.documento && <p>CPF/CNPJ: {c.documento}</p>}{c.endereco && <p>{c.endereco}</p>}</article>)}
+  </>;
 }
 
 export function Senha({ api, falha, avisar }) {

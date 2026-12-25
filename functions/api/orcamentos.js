@@ -81,10 +81,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
 
     const v = [nome, contato, texto('empresa', 120), texto('servico', 80), descricao, texto('valor', 60), texto('prazo', 60),
-      temArquivo ? arq.name.slice(0, 120) : null, temArquivo ? await arq.arrayBuffer() : null];
-    const cols = 'nome,contato,empresa,servico,descricao,valor,prazo,arquivo_nome,arquivo';
-    if (ip) await env.DB.prepare(`INSERT INTO orcamentos (${cols},ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(...v, ip).run();
-    else await env.DB.prepare(`INSERT INTO orcamentos (${cols}) VALUES (?,?,?,?,?,?,?,?,?)`).bind(...v).run();
+      temArquivo ? arq.name.slice(0, 120) : null, temArquivo ? await arq.arrayBuffer() : null, texto('documento', 18), texto('endereco', 200)];
+    const cols = 'nome,contato,empresa,servico,descricao,valor,prazo,arquivo_nome,arquivo,documento,endereco';
+    if (ip) await env.DB.prepare(`INSERT INTO orcamentos (${cols},ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(...v, ip).run();
+    else await env.DB.prepare(`INSERT INTO orcamentos (${cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(...v).run();
     waitUntil(avisarCelular(env, new URL(request.url).origin, nome, texto('servico', 80)));
     return resposta(200);
   } catch (e) {

@@ -74,7 +74,7 @@ function App(){
   <section><h2>Como trabalhamos</h2><ol>{ETAPAS.map(t=><li key={t}>{t}</li>)}</ol></section>
   <section id="orcamento"><h2>Solicite um orçamento</h2><form name="orcamento" onSubmit={enviar}>
    <label>Nome<input name="nome" required/></label><label>Contato<input name="contato" required/></label>
-   <label>Empresa ou organização<input name="empresa"/></label>
+   <label>Empresa ou organização<input name="empresa"/></label><label>CPF ou CNPJ (opcional, usado só no contrato)<input name="documento" maxLength="18" autoComplete="off"/></label><label>Endereço (opcional, usado só no contrato)<input name="endereco" maxLength="200" autoComplete="street-address"/></label>
    <label>Serviço<select name="servico" value={servico} onChange={e=>setServico(e.target.value)}>{SERVICOS.map(s=><option key={s[0]}>{s[0]}</option>)}</select></label>
    <label className="todo">Descrição do projeto<textarea name="descricao" rows="4" required/></label>
    <label>Orçamento estimado<input name="valor"/></label><label>Prazo desejado<input name="prazo"/></label>
@@ -86,4 +86,11 @@ function App(){
  <footer>{Object.entries(CONTATOS).filter(c=>c[1]).map(([n,u])=><a key={n} href={u}>{n}</a>)}<span>VIBE TECH</span></footer>
  </>;
 }
-createRoot(document.getElementById('root')).render(location.pathname==='/admin'?<Admin/>:<App/>);
+// O endereço do painel não fica escrito no código, só o hash dele. A proteção real é o login.
+async function iniciar(){
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(location.pathname.replace(/\/+$/,'')));
+  const h=[...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return h==='0933dd205eb0190686188c3775a6470474ff34140e19f62ce2b74e5752893a27';
+}
+const raiz=createRoot(document.getElementById('root'));
+iniciar().catch(()=>false).then(painel=>raiz.render(painel?<Admin/>:<App/>));

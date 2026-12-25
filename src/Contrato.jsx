@@ -31,7 +31,8 @@ export default function Contrato({ api, falha }) {
 
   return <>
     <form className="nao-imprime" onSubmit={gerar}>
-      <label>Cliente cadastrado<select defaultValue="" onChange={e => { const c = clientes.find(x => x.id === Number(e.target.value)); if (c) mudar('cli_nome', c.empresa || c.nome); }}>
+      <label>Cliente cadastrado<select defaultValue="" onChange={e => { const c = clientes.find(x => x.id === Number(e.target.value)); if (!c) return; const email = c.contato.includes('@');
+        Object.entries({ cli_nome: c.nome, cli_doc: c.documento || '', cli_end: c.endereco || '', cli_email: email ? c.contato : '', cli_tel: email ? '' : c.contato }).forEach(([k, v]) => mudar(k, v)); }}>
         <option value="">Escolher…</option>{clientes.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
       {CAMPOS.map(([k, n]) => <label key={k}>{n}<input type={k === 'data' ? 'date' : 'text'} value={d[k]} onChange={e => mudar(k, e.target.value)} required/></label>)}
       <label>Cliente autoriza portfólio?<select value={portfolio ? 's' : 'n'} onChange={e => { setPortfolio(e.target.value === 's'); setHtml(''); }}><option value="n">Não</option><option value="s">Sim</option></select></label>
