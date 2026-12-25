@@ -35,3 +35,24 @@ test('muda status, audita e valida', async () => {
   assert.equal((await onRequestPatch(req('OWNER', { body }))).status, 200);
   assert.equal(db.prepare('SELECT count(*) n FROM audit_logs').get().n, 1);
 });
+
+test('cria cliente uma vez só', async () => {
+  const { onRequestPost } = await import('../functions/api/admin/clientes.js');
+  const post = papel => onRequestPost({ env: { DB }, request: new Request('https://x.dev/api/admin/clientes', { method: 'POST',
+    body: '{"orcamento_id":1}', headers: { Origin: 'https://x.dev', Cookie: '__Host-sessao=' + token[papel] } }) });
+  assert.equal((await post('SUPORTE')).status, 403);
+  assert.equal((await post('OWNER')).status, 201);
+  assert.equal((await post('OWNER')).status, 409);
+});
+test('troca de senha exige a atual e derruba outras sessões', async () => {
+  db.exec('CREATE TABLE IF NOT EXISTS login_attempts (chave TEXT, ip TEXT, criado_em TEXT DEFAULT (datetime(\'now\')))');
+  const { onRequestPost } = await import('../functions/api/auth/senha.js');
+  const SENHAS = { idFromName: () => 1, get: () => ({ fetch: async (url, o) => Response.json(url.endsWith('hash')
+    ? { hash: 'novo' } : { ok: JSON.parse(o.body).senha === 'certa' }) }) };
+  db.prepare("INSERT INTO sessions (token_hash,user_id,expira_em) VALUES ('outra',1,datetime('now','+1 hour'))").run();
+  const post = atual => onRequestPost({ env: { DB, SENHAS }, request: new Request('https://x.dev/api/auth/senha', { method: 'POST',
+    body: JSON.stringify({ atual, nova: 'nova-senha-longa' }), headers: { Origin: 'https://x.dev', Cookie: '__Host-sessao=' + token.OWNER } }) });
+  assert.equal((await post('errada')).status, 400);
+  assert.equal((await post('certa')).status, 200);
+  assert.equal(db.prepare("SELECT count(*) n FROM sessions WHERE token_hash='outra'").get().n, 0);
+});

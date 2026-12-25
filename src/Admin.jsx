@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import './admin.css';
+import { Clientes, Senha } from './Extras.jsx';
 
 const STATUS = { novo:'Novo', em_analise:'Em análise', aguardando_info:'Aguardando informações', proposta_enviada:'Proposta enviada', aprovado:'Aprovado', recusado:'Recusado', cancelado:'Cancelado' };
 
@@ -13,6 +14,7 @@ async function api(url, method = 'GET', corpo) {
 export default function Admin() {
   const [user, setUser] = useState(undefined);
   const [msg, setMsg] = useState('');
+  const [aba, setAba] = useState('orcamentos');
   const [itens, setItens] = useState(null);
   const [filtro, setFiltro] = useState({ status: '', busca: '', pagina: 1 });
   const [temMais, setTemMais] = useState(false);
@@ -38,6 +40,11 @@ export default function Admin() {
     catch (x) { falha(x); }
   }
 
+  async function cadastrar(o) {
+    try { await api('/api/admin/clientes', 'POST', { orcamento_id: o.id }); setMsg('Cliente cadastrado.'); }
+    catch (x) { falha(x); }
+  }
+
   if (user === undefined) return <div className="adm"><p>Carregando…</p></div>;
   if (!user) return <div className="adm login"><h1>VIBE TECH</h1><form onSubmit={entrar}>
     <label>E-mail<input name="email" type="email" autoComplete="username" required/></label>
@@ -45,14 +52,19 @@ export default function Admin() {
     <button>Entrar</button><p role="status">{msg}</p></form></div>;
 
   return <div className="adm">
-    <div className="topo"><h1>Orçamentos</h1><span>{user.nome}</span><button onClick={sair}>Sair</button></div>
+    <div className="topo"><h1>VIBE TECH</h1><span>{user.nome}</span><button onClick={sair}>Sair</button></div>
+    <nav className="topo">{[['orcamentos','Orçamentos'],['clientes','Clientes'],['senha','Trocar senha']].map(([v, n]) =>
+      <button key={v} aria-current={aba === v ? 'page' : undefined} onClick={() => { setAba(v); setMsg(''); }}>{n}</button>)}</nav>
+    <p role="status">{msg}</p>
+    {aba === 'clientes' && <Clientes api={api} falha={falha}/>}
+    {aba === 'senha' && <Senha api={api} falha={falha} avisar={setMsg}/>}
+    {aba === 'orcamentos' && <>
     <div className="filtros">
       <form onSubmit={e => { e.preventDefault(); setFiltro({ ...filtro, busca: e.currentTarget.busca.value, pagina: 1 }); }}>
         <input name="busca" aria-label="Buscar" placeholder="Nome, contato ou empresa"/><button>Buscar</button></form>
       <select aria-label="Filtrar por status" value={filtro.status} onChange={e => setFiltro({ ...filtro, status: e.target.value, pagina: 1 })}>
         <option value="">Todos os status</option>{Object.entries(STATUS).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
     </div>
-    <p role="status">{msg}</p>
     {!itens ? <p>Carregando…</p> : !itens.length ? <p>Nenhum pedido encontrado.</p> : itens.map(o => <article key={o.id}>
       <h2>{o.nome}{o.empresa && ` · ${o.empresa}`}</h2>
       <small>#{o.id} · {new Date(o.criado_em.replace(' ', 'T') + 'Z').toLocaleString('pt-BR')} · {o.servico}</small>
@@ -61,10 +73,11 @@ export default function Admin() {
       {o.arquivo_nome && <p><b>Anexo:</b> {o.arquivo_nome} (download ainda não disponível)</p>}
       <label>Status<select value={o.status} onChange={e => mudar(o, e.target.value)}>
         {Object.entries(STATUS).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
+      <p><button onClick={() => cadastrar(o)}>Cadastrar como cliente</button></p>
     </article>)}
     <div className="topo">
       {filtro.pagina > 1 && <button onClick={() => setFiltro({ ...filtro, pagina: filtro.pagina - 1 })}>Anterior</button>}
       {temMais && <button onClick={() => setFiltro({ ...filtro, pagina: filtro.pagina + 1 })}>Próxima</button>}
-    </div>
+    </div></>}
   </div>;
 }

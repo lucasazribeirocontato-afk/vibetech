@@ -8,3 +8,4 @@
 .adm .texto{white-space:pre-wrap}
 .adm .topo,.adm .filtros,.adm .filtros form{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center}
 .adm .topo h1{margin-right:auto}
+.adm nav button[aria-current]{outline:2px solid #F5F5F5}
