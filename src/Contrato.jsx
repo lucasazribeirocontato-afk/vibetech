@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import modelo from './contrato.html?raw';
-import { PF, preco, preencher } from './contratoCalc.js';
+import modeloAntigo from './contrato-v1.html?raw';
+import { VH, PF_ANTIGO, preco, preencher } from './contratoCalc.js';
 
 // chave, rótulo, valor inicial
 const CAMPOS = [['numero','Nº da proposta'],['data','Data da proposta'],['c_nome','Seu nome ou razão social'],['c_doc','Seu CPF/CNPJ'],['c_end','Seu endereço'],['c_email','Seu e-mail'],['c_tel','Seu telefone'],
 ['cli_nome','Cliente'],['cli_doc','CPF/CNPJ do cliente'],['cli_end','Endereço do cliente'],['cli_email','E-mail do cliente'],['cli_tel','Telefone do cliente'],
-['servico','Serviço'],['entregaveis','Entregáveis'],['excluidos','Não incluído'],['inicio','Início (data ou condição)'],['prazo','Prazo (dias úteis)'],['horas','Horas estimadas'],['vh','Valor por hora (R$)','17'],
+['servico','Serviço'],['entregaveis','Entregáveis'],['excluidos','Não incluído'],['inicio','Início (data ou condição)'],['prazo','Prazo (dias úteis)'],['horas','Horas estimadas'],['vh','Valor por hora (R$)',String(VH)],
 ['entrada','Entrada (%)','50'],['saldo','Na entrega (%)','50'],['forma','Forma de pagamento','PIX'],['multa','Multa por atraso (%)','2'],['juros','Juros ao mês (%)','1'],['dias_revisao','Dias para revisar','5'],['revisoes','Rodadas de revisão'],
 ['garantia','Garantia (dias)','30'],['horario','Horário de suporte'],['canal','Canal de suporte'],['resposta','Prazo de 1ª resposta'],['manutencao','Manutenção mensal','não contratada'],['custos','Custos externos'],['foro','Foro (cidade/UF)']];
 const brl = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 
 export function montar(d) {
   const horas = Number(String(d.horas).replace(',', '.')), vh = Number(String(d.vh).replace(',', '.'));
-  return preencher(modelo, { ...d, vh: brl(vh), pf: brl(PF), preco: brl(preco(horas, vh)),
+  const antigo = d.regra !== '39', pf = antigo ? PF_ANTIGO : 0;
+  return preencher(antigo ? modeloAntigo : modelo, { ...d, vh: brl(vh), pf: brl(pf), preco: brl(preco(horas, vh, pf)),
     data: d.data.split('-').reverse().join('/'), autorizo: d.portfolio ? 'X' : ' ', nao_autorizo: d.portfolio ? ' ' : 'X',
     pagamento: `${d.entrada}% no início e ${d.saldo}% na entrega, por ${d.forma}` });
 }
@@ -30,10 +32,10 @@ export default function Contrato({ api, falha }) {
     const horas = Number(d.horas.replace(',', '.')), vh = Number(d.vh.replace(',', '.'));
     if (!(horas > 0 && vh > 0)) return alert('Informe horas e valor por hora maiores que zero.');
     if (Number(d.entrada) + Number(d.saldo) !== 100) return alert('Entrada e entrega precisam somar 100%.');
-    setHtml(montar({ ...d, portfolio }));
+    setHtml(montar({ ...d, portfolio, regra: '39' }));
   }
   async function salvar() {
-    try { await api('/api/admin/contratos', 'POST', { dados: { ...d, portfolio } }); alert('Contrato salvo.'); }
+    try { await api('/api/admin/contratos', 'POST', { dados: { ...d, portfolio, regra: '39' } }); alert('Contrato salvo.'); }
     catch (x) { alert(x.message); falha(x); }
   }
 

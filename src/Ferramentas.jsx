@@ -1,22 +1,25 @@
 import React, { useState } from 'react';
-import { PF, preco } from './contratoCalc.js';
+import { VH, preco } from './contratoCalc.js';
 const brl = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const num = s => Math.max(0, Number(String(s).replace(',', '.')) || 0);
 
+const MENSAL = { Nenhuma: 0, 'Manutenção de site': 78, 'Gestão de bot': 156, 'Suporte de sistemas': 156, 'Hospedagem e monitoramento': 78,
+  'Suporte técnico': 117, 'Suporte Discord': 117, 'Atualizações': 78, 'Consultoria': 78 };
+
 export function Calculadora() {
-  const [horas, setHoras] = useState('24'), [vh, setVh] = useState('17'), [extra, setExtra] = useState('0'), [mensal, setMensal] = useState('0');
+  const [horas, setHoras] = useState('24'), [vh, setVh] = useState(String(VH)), [extra, setExtra] = useState('0'), [mensal, setMensal] = useState('Nenhuma');
   const h = num(horas), v = num(vh), ok = h > 0 && v > 0;
   return <form onSubmit={e => e.preventDefault()}>
     <label>Horas estimadas<input inputMode="decimal" value={horas} onChange={e => setHoras(e.target.value)}/></label>
     <label>Valor por hora (R$)<input inputMode="decimal" value={vh} onChange={e => setVh(e.target.value)}/></label>
     <label>Custos externos (R$)<input inputMode="decimal" value={extra} onChange={e => setExtra(e.target.value)}/></label>
     <label>Manutenção mensal<select value={mensal} onChange={e => setMensal(e.target.value)}>
-      {[['Nenhuma',0],['E-commerce',50],['Landing page',45],['Aplicativo',55],['Bot',40]].map(([n, p]) => <option key={n} value={p}>{n}{p ? ` (${brl(p)})` : ''}</option>)}</select></label>
+      {Object.entries(MENSAL).map(([n, p]) => <option key={n} value={n}>{n}{p ? ` (${brl(p)})` : ''}</option>)}</select></label>
     {ok ? <article>
-      <p>{h} h × {brl(v)} = {brl(h * v)}</p><p>PF obrigatório: {brl(PF)}</p>
+      <p>{h} h × {brl(v)} = {brl(h * v)}</p>
       <h2>Preço do serviço: {brl(preco(h, v))}</h2>
       <p>Custos externos (à parte): {brl(num(extra))}</p><p>Total com externos: {brl(preco(h, v) + num(extra))}</p>
-      <p>Manutenção (por mês, à parte): {brl(num(mensal))}</p></article> : <p>Informe horas e valor por hora.</p>}
+      <p>Manutenção (por mês, à parte): {brl(MENSAL[mensal])}</p></article> : <p>Informe horas e valor por hora.</p>}
   </form>;
 }
 
