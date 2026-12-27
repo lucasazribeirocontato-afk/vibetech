@@ -128,3 +128,15 @@ O WhatsApp e o e-mail do site ficam em `CONTATOS` e `WA`, no topo de `src/main.j
 2. Cole a chave do site em `SITEKEY`, no topo de `src/main.jsx`.
 3. Salve a chave secreta no projeto Pages: `npx wrangler pages secret put TURNSTILE_SECRET --project-name NOME_DO_PROJETO`.
 4. Publique de novo. Sem a chave secreta o formulário **recusa os envios** (erro 503).
+
+## Avisos de novo orçamento
+
+Variáveis (Cloudflare Pages > Settings > Variables and Secrets, como **Secret**, em Production):
+
+| Nome | Para quê |
+|---|---|
+| `NTFY_TOPIC` | notificação no celular e no PC (app/site ntfy.sh) |
+| `WHATSAPP_NUMERO` | seu número com 55 + DDD, só dígitos |
+| `CALLMEBOT_APIKEY` | chave enviada pelo bot do CallMeBot (uso pessoal) |
+
+Depois de salvar, faça um novo deploy. E-mails enviados direto ao Gmail: ver `extras/gmail-aviso.gs`.

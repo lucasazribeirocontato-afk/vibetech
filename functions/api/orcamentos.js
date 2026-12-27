@@ -29,6 +29,17 @@ async function avisarCelular(env, siteUrl, nome, servico) {
   } catch (e) { console.error('ntfy:', e); }
 }
 
+// Aviso no WhatsApp via CallMeBot (serviço de terceiros). Só envia se as duas variáveis existirem.
+// Não vai nenhum dado do cliente. A URL contém a chave: nunca registrar a URL nem o erro completo.
+async function avisarWhatsApp(env, siteUrl) {
+  if (!env.CALLMEBOT_APIKEY || !env.WHATSAPP_NUMERO) return;
+  try {
+    const q = new URLSearchParams({ phone: env.WHATSAPP_NUMERO, text: `Novo orçamento no site. Veja no painel: ${siteUrl}`, apikey: env.CALLMEBOT_APIKEY });
+    const r = await fetch('https://api.callmebot.com/whatsapp.php?' + q, { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) console.error('whatsapp: HTTP', r.status);
+  } catch (e) { console.error('whatsapp: falha', e.name); }
+}
+
 export async function onRequestPost({ request, env, waitUntil }) {
   if (request.headers.get('Origin') !== new URL(request.url).origin) return resposta(403, 'Origem não permitida');
   if (Number(request.headers.get('Content-Length')) > 1_200_000) return resposta(413, 'Envio grande demais');
@@ -89,6 +100,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (ip) await env.DB.prepare(`INSERT INTO orcamentos (${cols},ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(...v, ip).run();
     else await env.DB.prepare(`INSERT INTO orcamentos (${cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(...v).run();
     waitUntil(avisarCelular(env, new URL(request.url).origin, nome, texto('servico', 80)));
+    waitUntil(avisarWhatsApp(env, new URL(request.url).origin));
     return resposta(200);
   } catch (e) {
     console.error('orcamentos:', e);
