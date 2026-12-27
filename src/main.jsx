@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import './s.css';
 import Admin from './Admin.jsx';
 import Privacidade from './Privacidade.jsx';
+import Simulador from './Simulador.jsx';
 
 const SITEKEY='0x4AAAAAAG4KeWpBkcOax55a'; // chave do site do Cloudflare Turnstile (pública)
 const WA='https://wa.me/5551989595687?text='+encodeURIComponent('Olá! Vim pelo site da VIBE TECH e quero conversar sobre um projeto.');
@@ -73,6 +74,7 @@ function App(){
    <article><h3>Valores</h3><p>Clareza, qualidade, inovação e compromisso.</p></article></div></section>
   <section id="servicos"><h2>Serviços</h2><div className="grade">{SERVICOS.map(([t,d,b])=><article key={t}><h3>{t}</h3><p>{d} {b}</p><a href="#orcamento" onClick={()=>setServico(t)}>Orçar este serviço</a></article>)}</div></section>
   <section><h2>Como trabalhamos</h2><ol>{ETAPAS.map(t=><li key={t}>{t}</li>)}</ol></section>
+  <Simulador usar={(s,v)=>{setServico(s);const f=document.forms.namedItem('orcamento');f.elements.valor.value=v;document.getElementById('orcamento').scrollIntoView()}}/>
   <section id="orcamento"><h2>Solicite um orçamento</h2><form name="orcamento" onSubmit={enviar}>
    <label>Nome<input name="nome" required/></label><label>Contato<input name="contato" required/></label>
    <label>Empresa ou organização<input name="empresa"/></label><label>CPF ou CNPJ (opcional, usado só no contrato)<input name="documento" maxLength="18" autoComplete="off"/></label><label>Endereço (opcional, usado só no contrato)<input name="endereco" maxLength="200" autoComplete="street-address"/></label><p><a href="/privacidade" target="_blank" rel="noreferrer">Como tratamos os seus dados</a></p>

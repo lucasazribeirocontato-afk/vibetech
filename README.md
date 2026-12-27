@@ -140,3 +140,7 @@ Variáveis (Cloudflare Pages > Settings > Variables and Secrets, como **Secret**
 | `CALLMEBOT_APIKEY` | chave enviada pelo bot do CallMeBot (uso pessoal) |
 
 Depois de salvar, faça um novo deploy. E-mails enviados direto ao Gmail: ver `extras/gmail-aviso.gs`.
+
+## Simulador de preços no site
+
+Preencha as horas médias em `src/horas.js`. O valor é horas x R$/h de `src/contratoCalc.js`. Com tudo em 0, a seção não aparece.
