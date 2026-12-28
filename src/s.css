@@ -46,3 +46,8 @@ header{border-bottom:1px solid #2E3035}footer{border-top:1px solid #2E3035}
 h1{background:linear-gradient(180deg,#fff 30%,#A7ACB4);-webkit-background-clip:text;background-clip:text;color:transparent}
 article,ul.grade li,.mock{background:linear-gradient(160deg,#202226,#151618)}
 .btn:hover{background:#B80500}
+
+/* LGPD */
+.lgpd{display:grid;gap:10px}
+.aceite{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.aceite input{width:18px;height:18px;flex:none;margin-top:4px;accent-color:var(--a)}

@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS orcamentos (
   arquivo_nome TEXT, arquivo BLOB,
   synced_at TEXT,
   ip_hash TEXT,
+  politica_versao TEXT,
   status TEXT NOT NULL DEFAULT 'novo',
   criado_em TEXT NOT NULL DEFAULT (datetime('now'))
 );

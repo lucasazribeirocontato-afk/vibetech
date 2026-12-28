@@ -1,6 +1,8 @@
 const H = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 import { conteudoConfere } from '../../lib/arquivo.js';
 
+// Mude junto com o texto de src/Privacidade.jsx
+const POLITICA_VERSAO = '2026-12-28';
 const resposta = (status, erro) => Response.json(erro ? { erro } : { ok: true }, { status, headers: H });
 const EXTENSOES = new Set(['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'txt', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx']);
 
@@ -67,6 +69,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const texto = (campo, max) => String(d.get(campo) || '').trim().slice(0, max);
   const nome = texto('nome', 80), contato = texto('contato', 120), descricao = texto('descricao', 2000);
   if (!nome || !contato || !descricao) return resposta(400, 'Preencha nome, contato e descrição');
+  if (d.get('aceite') !== 'on') return resposta(400, 'Marque o aceite da Política de Privacidade para enviar');
 
   const arq = d.get('arquivo');
   const temArquivo = arq && typeof arq !== 'string' && arq.size > 0;
@@ -95,10 +98,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
 
     const v = [nome, contato, texto('empresa', 120), texto('servico', 80), descricao, texto('valor', 60), texto('prazo', 60),
-      temArquivo ? arq.name.slice(0, 120) : null, temArquivo ? await arq.arrayBuffer() : null, texto('documento', 18), texto('endereco', 200)];
-    const cols = 'nome,contato,empresa,servico,descricao,valor,prazo,arquivo_nome,arquivo,documento,endereco';
-    if (ip) await env.DB.prepare(`INSERT INTO orcamentos (${cols},ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(...v, ip).run();
-    else await env.DB.prepare(`INSERT INTO orcamentos (${cols}) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(...v).run();
+      temArquivo ? arq.name.slice(0, 120) : null, temArquivo ? await arq.arrayBuffer() : null, POLITICA_VERSAO];
+    const cols = 'nome,contato,empresa,servico,descricao,valor,prazo,arquivo_nome,arquivo,politica_versao';
+    if (ip) await env.DB.prepare(`INSERT INTO orcamentos (${cols},ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(...v, ip).run();
+    else await env.DB.prepare(`INSERT INTO orcamentos (${cols}) VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(...v).run();
     waitUntil(avisarCelular(env, new URL(request.url).origin, nome, texto('servico', 80)));
     waitUntil(avisarWhatsApp(env, new URL(request.url).origin));
     return resposta(200);

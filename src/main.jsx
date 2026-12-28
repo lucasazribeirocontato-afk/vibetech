@@ -77,16 +77,17 @@ function App(){
   <Simulador usar={(s,v)=>{setServico(s);const f=document.forms.namedItem('orcamento');f.elements.valor.value=v;document.getElementById('orcamento').scrollIntoView()}}/>
   <section id="orcamento"><h2>Solicite um orçamento</h2><form name="orcamento" onSubmit={enviar}>
    <label>Nome<input name="nome" required/></label><label>Contato<input name="contato" required/></label>
-   <label>Empresa ou organização<input name="empresa"/></label><label>CPF ou CNPJ (opcional, usado só no contrato)<input name="documento" maxLength="18" autoComplete="off"/></label><label>Endereço (opcional, usado só no contrato)<input name="endereco" maxLength="200" autoComplete="street-address"/></label><p><a href="/privacidade" target="_blank" rel="noreferrer">Como tratamos os seus dados</a></p>
-   <label>Serviço<select name="servico" value={servico} onChange={e=>setServico(e.target.value)}>{SERVICOS.map(s=><option key={s[0]}>{s[0]}</option>)}</select></label>
+   <label>Empresa ou organização<input name="empresa"/></label><label>Serviço<select name="servico" value={servico} onChange={e=>setServico(e.target.value)}>{SERVICOS.map(s=><option key={s[0]}>{s[0]}</option>)}</select></label>
    <label className="todo">Descrição do projeto<textarea name="descricao" rows="4" required/></label>
    <label>Orçamento estimado<input name="valor"/></label><label>Prazo desejado<input name="prazo"/></label>
    <label className="todo">Arquivo (PDF, imagem ou documento, até 1 MB)<input type="file" name="arquivo" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx"/></label>
+   <div className="todo lgpd"><p>Usamos seus dados apenas para analisar e responder este pedido. Envie só o necessário: não inclua senhas, documentos pessoais ou dados sensíveis na descrição ou no arquivo. <a href="/privacidade" target="_blank" rel="noreferrer">Política de Privacidade</a></p>
+    <label className="aceite"><input type="checkbox" name="aceite" required/><span>Li a Política de Privacidade e concordo com o uso dos meus dados para atender esta solicitação.</span></label></div>
    {SITEKEY&&<div id="ts" className="todo"/>}<input name="site" hidden tabIndex="-1"/><button className="btn">Enviar pedido</button><p role="status">{status}</p></form></section>
   <section id="contato"><h2>Contato</h2><p>Prefere conversar antes de pedir o orçamento? Escreva pelo WhatsApp ou por e-mail.</p><a className="btn" href={WA} target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a><a className="btn vazio" href={CONTATOS['E-mail']}>Enviar e-mail</a><p className="dados"><span>(51) 98959-5687</span><span>vibe.suporte.tech@gmail.com</span></p></section>
  </main>}
  <a className="wa" href={WA} target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24" width="20" aria-hidden="true" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg><span>Falar no WhatsApp</span></a>
- <footer>{Object.entries(CONTATOS).filter(c=>c[1]).map(([n,u])=><a key={n} href={u}>{n}</a>)}<span>VIBE TECH</span></footer>
+ <footer>{Object.entries(CONTATOS).filter(c=>c[1]).map(([n,u])=><a key={n} href={u}>{n}</a>)}<a href="/privacidade">Privacidade</a><span>VIBE TECH</span></footer>
  </>;
 }
 // O endereço do painel não fica escrito no código, só o hash dele. A proteção real é o login.

@@ -4,12 +4,12 @@ Site institucional, formulário de orçamento e painel administrativo.
 
 ## O que existe hoje
 
-- Site e formulário de orçamento (CPF/CNPJ e endereço opcionais), com Turnstile.
+- Site e formulário de orçamento com aceite da Política de Privacidade e Turnstile (CPF/CNPJ e endereço só no contrato).
 - Painel com login: orçamentos (busca, filtro e status), clientes (manual ou a partir de um pedido), contratos (criar, salvar, listar e status), calculadora, manual e troca de senha.
 - Os dados dos contratos ficam no banco. **O PDF assinado não fica no sistema.**
 - Integração com o Nexora Desktop.
 
-**Ainda não existe:** propostas salvas, portal do cliente, financeiro, envio do PDF assinado, download de anexos, recuperação de senha, segundo fator e política de privacidade.
+**Ainda não existe:** propostas salvas, portal do cliente, financeiro, envio do PDF assinado, download de anexos, recuperação de senha, segundo fator e exclusão de dados pelo painel.
 
 ## Estrutura
 
@@ -25,7 +25,7 @@ Site institucional, formulário de orçamento e painel administrativo.
 ## Instalação nova
 
 1. Envie o projeto a um repositório no GitHub e crie um projeto Pages conectado a ele (build `npm run build`, saída `dist`).
-2. Crie um banco D1 e rode, nesta ordem, com `npx wrangler d1 execute NOME_DO_BANCO --remote --file=ARQUIVO`: `schema.sql`, `migrations/0003_fundacao_acesso.sql`, `migrations/0004_login_attempts.sql` , `migrations/0005_dados_contrato.sql` e `migrations/0006_contratos.sql`.
+2. Crie um banco D1 e rode, nesta ordem, com `npx wrangler d1 execute NOME_DO_BANCO --remote --file=ARQUIVO`: `schema.sql`, `migrations/0003_fundacao_acesso.sql`, `migrations/0004_login_attempts.sql` , `migrations/0005_dados_contrato.sql`, `migrations/0006_contratos.sql` e `migrations/0007_aceite_privacidade.sql` (a 0007 só em banco antigo; o `schema.sql` atual já tem a coluna).
 3. Ligue o banco ao Pages com o binding `DB`.
 4. Instale o login seguindo `docs/LOGIN.md`.
 5. Configure o Turnstile (abaixo) e publique.
@@ -41,6 +41,8 @@ npx wrangler d1 export NOME_DO_BANCO --remote --output="$HOME\Downloads\backup.s
 ```
 
 Rode apenas as migrações que ainda faltam. A 0005 só pode ser executada uma vez, **antes** de publicar o código que a usa. Não use `d1 migrations apply`.
+
+A 0007 também só roda uma vez e **antes** de publicar: sem ela o formulário para de gravar. Ver `docs/LGPD.md`.
 
 ## Painel
 
