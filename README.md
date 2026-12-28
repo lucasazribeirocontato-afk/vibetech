@@ -137,6 +137,7 @@ Variáveis (Cloudflare Pages > Settings > Variables and Secrets, como **Secret**
 
 | Nome | Para quê |
 |---|---|
+| `PAINEL_URL` | endereço completo do painel, aberto ao clicar no aviso (segredo; mesmo domínio do site) |
 | `NTFY_TOPIC` | notificação no celular e no PC (app/site ntfy.sh) |
 | `WHATSAPP_NUMERO` | seu número com 55 + DDD, só dígitos |
 | `CALLMEBOT_APIKEY` | chave enviada pelo bot do CallMeBot (uso pessoal) |

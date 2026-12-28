@@ -11,6 +11,16 @@ async function hashIp(ip) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
 
+// Destino do clique nos avisos. PAINEL_URL é um segredo (o endereço do painel não fica no código).
+// Se faltar, for inválida ou apontar para outro domínio, o aviso abre a página inicial.
+function destinoAviso(env, origem) {
+  try {
+    const u = new URL(env.PAINEL_URL);
+    if (u.origin === origem) return u.href;
+  } catch {}
+  return origem;
+}
+
 // Aviso no celular via ntfy (https://ntfy.sh). Só envia se NTFY_TOPIC estiver configurado.
 // Vai só nome e serviço; o telefone e a descrição ficam no painel/Nexora.
 async function avisarCelular(env, siteUrl, nome, servico) {
@@ -102,8 +112,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const cols = 'nome,contato,empresa,servico,descricao,valor,prazo,arquivo_nome,arquivo,politica_versao';
     if (ip) await env.DB.prepare(`INSERT INTO orcamentos (${cols},ip_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(...v, ip).run();
     else await env.DB.prepare(`INSERT INTO orcamentos (${cols}) VALUES (?,?,?,?,?,?,?,?,?,?)`).bind(...v).run();
-    waitUntil(avisarCelular(env, new URL(request.url).origin, nome, texto('servico', 80)));
-    waitUntil(avisarWhatsApp(env, new URL(request.url).origin));
+    const destino = destinoAviso(env, new URL(request.url).origin);
+    waitUntil(avisarCelular(env, destino, nome, texto('servico', 80)));
+    waitUntil(avisarWhatsApp(env, destino));
     return resposta(200);
   } catch (e) {
     console.error('orcamentos:', e);
