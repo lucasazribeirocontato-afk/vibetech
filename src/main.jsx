@@ -58,7 +58,7 @@ function App(){
   catch{nova();setStatus('Não foi possível enviar. Escreva para vibe.suporte.tech@gmail.com.')}
  }
  return <>
- <header><L className="marca"><Logo/>VIBE TECH</L><nav><L id="sobre">Sobre</L><L id="servicos">Serviços</L><L id="portfolio">Portfólio</L><L id="contato">Contato</L><L id="orcamento" className="btn">Orçamento</L></nav></header>
+ <header><L className="marca"><Logo/>VIBE TECH</L><nav><L id="sobre">Sobre</L><L id="servicos">Serviços</L><L id="portfolio">Portfólio</L><L id="precos">Preços</L><L id="contato">Contato</L><L id="orcamento" className="btn">Orçamento</L></nav></header>
  {rota==='/projetos/tdt'?<main>
   <section className="hero"><h1>TDT | Tropa da Turquia</h1><p>Projeto concluído. Desenvolvimento web, bot Discord e integração: um ecossistema digital que reúne plataforma web e bot personalizado.</p></section>
   <section><h2>O que foi desenvolvido</h2><ul className="grade">{TDT.map(t=><li key={t}>{t}</li>)}</ul><L id="orcamento" className="btn">Pedir um projeto assim</L></section>
