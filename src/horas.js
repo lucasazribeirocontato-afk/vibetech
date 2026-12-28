@@ -1,5 +1,11 @@
 // Catálogo oficial de horas da VIBE TECH. Não alterar sem autorização.
-// Preço = horas x VH (contratoCalc.js).
+// Preço = horas x valor/hora do nível escolhido.
+export const TAXA_PF = 60; // somada uma vez para pessoa física (não entra na manutenção mensal)
+export const NIVEIS = {
+  'Básico': [17, 'Solução simples, com o essencial e sem integrações.'],
+  'Intermediário': [22, 'Personalização e algumas integrações.'],
+  'Avançado': [30, 'Regras próprias, várias integrações, login ou painel.'],
+};
 // grupo: [serviço correspondente no formulário, { item: horas }]
 export const CATALOGO = {
   'Sites': ['Desenvolvimento web', {

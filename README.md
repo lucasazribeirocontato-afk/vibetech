@@ -143,4 +143,4 @@ Depois de salvar, faça um novo deploy. E-mails enviados direto ao Gmail: ver `e
 
 ## Simulador de preços no site
 
-Seção "Preços". As horas ficam em `src/horas.js` e o valor/hora em `src/contratoCalc.js`.
+Seção "Preços". As horas ficam em `src/horas.js` e os valores/hora por nível também Pessoa física soma R$ 60 (`TAXA_PF`), exceto na manutenção mensal (a calculadora do painel usa `src/contratoCalc.js`, sem alteração).
